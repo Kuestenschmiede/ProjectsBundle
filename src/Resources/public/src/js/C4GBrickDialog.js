@@ -711,6 +711,7 @@ function C4GRemoveConditionSettings(field, idx) {
  */
 function C4GCheckConditionClasses(field, level= 1) {
     if (field.nodeType !== 1 || field.tagName === 'SCRIPT') return;
+    var startLevel = level;
     if (C4GCheckFieldTypes(field)) {
         jQuery(field).show();
         jQuery(field).addClass("formdata");
@@ -745,6 +746,38 @@ function C4GCheckConditionClasses(field, level= 1) {
             level = level + 1;
             for (var i = 0; i < children.length; i++) {
                 C4GCheckConditionClasses(children[i], level);
+            }
+        }
+    }
+    if (startLevel === 1) {
+        C4GShowDatepickers(field);
+    }
+}
+
+/**
+ * Restores datepicker markup hidden by C4GRemoveConditionClasses (the recursion depth
+ * and the skipped datepicker containers prevent a complete restore otherwise).
+ * @param field
+ * @constructor
+ */
+function C4GShowDatepickers(field) {
+    if (!field || !field.querySelectorAll) return;
+    var pickers = field.querySelectorAll('.c4g__form-datepicker');
+    for (var p = 0; p < pickers.length; p++) {
+        var picker = pickers[p];
+        var group = picker.closest('.c4g__form-group');
+        if (group && group.style.display === "none") continue;
+        if (group && group.hasAttribute("hidden")) { group.hidden = false; group.removeAttribute("hidden"); }
+        var nodes = [picker].concat(Array.prototype.slice.call(picker.querySelectorAll('*')));
+        var parent = picker.parentElement;
+        while (parent && parent !== group) { nodes.push(parent); parent = parent.parentElement; }
+        if (group) {
+            var label = group.querySelector('label');
+            if (label) { nodes.push(label); }
+        }
+        for (var n = 0; n < nodes.length; n++) {
+            if (nodes[n].style && nodes[n].style.display === 'none' && !nodes[n].classList.contains('c4g_display_none')) {
+                nodes[n].style.display = '';
             }
         }
     }
@@ -1434,3 +1467,19 @@ function editSubDialog(button, event) {
         button.innerHTML = button.dataset.captionbeginediting;
     }
 }
+/**
+ * Keeps all type specific desiredCapacity_<type> fields in sync, so the value of the
+ * visible field always reaches the field of the selected reservation type.
+ */
+(function () {
+    function c4gSyncCapacity(e) {
+        var t = e.target;
+        if (!t || !t.name || t.name.indexOf('desiredCapacity_') !== 0) return;
+        var all = document.querySelectorAll('[name^="desiredCapacity_"]');
+        for (var i = 0; i < all.length; i++) {
+            if (all[i] !== t && all[i].value !== t.value) { all[i].value = t.value; }
+        }
+    }
+    document.addEventListener('input', c4gSyncCapacity, true);
+    document.addEventListener('change', c4gSyncCapacity, true);
+})();

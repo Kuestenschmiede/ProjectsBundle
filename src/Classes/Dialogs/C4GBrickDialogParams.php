@@ -1541,10 +1541,15 @@ class C4GBrickDialogParams
     public function addOnLoadScript($onloadScript)
     {
         if ($this->onloadScript !== '') {
-            $this->onloadScript .= $onloadScript;
-            $scriptArr = explode(';', $this->onloadScript);
-            $scriptArr = array_unique($scriptArr);
-            $this->onloadScript = implode(';', $scriptArr);
+            // Only skip completely identical scripts. Splitting at ';' and removing
+            // duplicate statements destroys similar scripts (e.g. one per reservation type).
+            if ($onloadScript && strpos($this->onloadScript, $onloadScript) === false) {
+                $current = trim($this->onloadScript);
+                if (substr($current, -1) != ';') {
+                    $current .= ';';
+                }
+                $this->onloadScript = $current . $onloadScript;
+            }
 
             $lastChar = substr(trim($this->onloadScript), -1);
             if ($lastChar != ';') {
