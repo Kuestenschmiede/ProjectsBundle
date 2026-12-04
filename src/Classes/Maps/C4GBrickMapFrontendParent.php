@@ -13,7 +13,9 @@ use con4gis\CoreBundle\Classes\C4GUtils;
 use con4gis\CoreBundle\Classes\Helper\ArrayHelper;
 use con4gis\ProjectsBundle\Classes\Common\C4GBrickCommon;
 use con4gis\CoreBundle\Classes\C4GHTMLFactory;
+use Contao\Comments;
 use Contao\Controller;
+use Contao\System;
 
 class C4GBrickMapFrontendParent
 {
@@ -472,12 +474,14 @@ class C4GBrickMapFrontendParent
      */
     public function createMapStructureContentFromGeoJson($locationStyle, $geoJson, $popupInfo, $label = '', $graphicTitle = '', $cluster = null, $url = null, $interval = 60000, $properties = [])
     {
-        $stringClass = $GLOBALS['con4gis']['stringClass'];
-        $popupInfo = $stringClass::toHtml5($popupInfo);
-        $popupInfo = C4GUtils::replaceInsertTags($popupInfo, false);
-        $popupInfo = str_replace(['{{request_token}}', '[{]', '[}]'], [REQUEST_TOKEN, '{{', '}}'], $popupInfo);
+        if (str_contains($popupInfo, '{{request_token}}')) {
+            $token = System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue();
+            $popupInfo = str_replace('{{request_token}}', $token, $popupInfo);
+        }
+        $popupInfo = System::getContainer()->get('contao.insert_tag.parser')->replaceInline($popupInfo);
+        $popupInfo = str_replace(['[{]', '[}]'], ['{{', '}}'], $popupInfo);
         $popupInfo = Controller::replaceDynamicScriptTags($popupInfo);
-        $objComments = new \Comments();
+        $objComments = new Comments();
         $popupInfo = $objComments->parseBbCode($popupInfo);
 
         $fillcolor = '';
@@ -602,12 +606,14 @@ class C4GBrickMapFrontendParent
      */
     public function createMapStructureContent($locationStyle, $loc_geox, $loc_geoy, $popupInfo, $label = '', $graphicTitle = '', $cluster = null, $url = null, $interval = 60000, $properties = [])
     {
-        $stringClass = $GLOBALS['con4gis']['stringClass'];
-        $popupInfo = $stringClass::toHtml5($popupInfo);
-        $popupInfo = C4GUtils::replaceInsertTags($popupInfo, false);
-        $popupInfo = str_replace(['{{request_token}}', '[{]', '[}]'], [REQUEST_TOKEN, '{{', '}}'], $popupInfo);
+        if (str_contains($popupInfo, '{{request_token}}')) {
+            $token = System::getContainer()->get('contao.csrf.token_manager')->getDefaultTokenValue();
+            $popupInfo = str_replace('{{request_token}}', $token, $popupInfo);
+        }
+        $popupInfo = System::getContainer()->get('contao.insert_tag.parser')->replaceInline($popupInfo);
+        $popupInfo = str_replace(['[{]', '[}]'], ['{{', '}}'], $popupInfo);
         $popupInfo = Controller::replaceDynamicScriptTags($popupInfo);
-        $objComments = new \Comments();
+        $objComments = new Comments();
         $popupInfo = $objComments->parseBbCode($popupInfo);
 
         $fillcolor = '';
